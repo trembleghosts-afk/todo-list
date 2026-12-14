@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✦ Задачи</title>
+
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('todo_theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
+        document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+  })();
+</script>
+
+<style>
+  @property --bg-1 { syntax: '<color>'; inherits: true; initial-value: #0f0c29; }
+  @property --bg-2 { syntax: '<color>'; inherits: true; initial-value: #24243e; }
+  @property --bg-3 { syntax: '<color>'; inherits: true; initial-value: #302b63; }
+
+  :root {
+    --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-flow: cubic-bezier(0.45, 0, 0.55, 1);
+
+    --bg-1: #0f0c29; --bg-2: #24243e; --bg-3: #302b63;
+    --card-bg: rgba(255,255,255,0.06); --card-border: rgba(255,255,255,0.1);
+    --card-shine: rgba(255,255,255,0.35);
+    --text: #f1f5f9; --text-muted: #94a3b8;
+    --input-bg: rgba(255,255,255,0.05); --input-border: rgba(255,255,255,0.12);
+    --task-bg: rgba(255,255,255,0.03); --task-hover: rgba(255,255,255,0.07);
+    --ring-bg: rgba(255,255,255,0.1);
+    --accent-1: #818cf8; --accent-2: #c084fc; --accent-3: #f472b6;
+    --danger: #fb7185; --shadow: 0 20px 60px rgba(0,0,0,0.4);
+    --toast-bg: rgba(20,20,40,0.95);
+    --picker-bg: #1f1f3f;
+    --prio-high: #fb7185; --prio-medium: #fbbf24; --prio-low: #60a5fa;
+
+    transition: --bg-1 0.6s var(--ease-smooth), --bg-2 0.6s var(--ease-smooth), --bg-3 0.6s var(--ease-smooth);
+  }
+  [data-theme="light"] {
+    --bg-1: #eef2ff; --bg-2: #faf5ff; --bg-3: #fdf2f8;
+    --card-bg: rgba(255,255,255,0.65); --card-border: rgba(255,255,255,0.9);
+    --card-shine: rgba(255,255,255,0.9);
+    --text: #0f172a; --text-muted: #64748b;
+    --input-bg: rgba(255,255,255,0.75); --input-border: rgba(15,23,42,0.1);
+    --task-bg: rgba(255,255,255,0.5); --task-hover: rgba(255,255,255,0.85);
+    --ring-bg: rgba(15,23,42,0.1);
+    --shadow: 0 20px 60px rgba(99,102,241,0.15);
+    --toast-bg: rgba(255,255,255,0.95);
+    --picker-bg: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { height: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+    background-size: 400% 400%;
+    animation: gradientShift 18s var(--ease-flow) infinite;
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 32px 16px;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+  @keyframes gradientShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+  body.modal-open { overflow: hidden; }
+
+  .bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; will-change: transform; opacity: 0.7; transition: background 0.6s var(--ease-smooth); }
+  .blob-1 { width:700px; height:700px; background:radial-gradient(circle, rgba(129,140,248,0.45) 0%, transparent 70%); top:-250px; left:-250px; animation:float1 26s var(--ease-flow) infinite; }
+  .blob-2 { width:600px; height:600px; background:radial-gradient(circle, rgba(244,114,182,0.4) 0%, transparent 70%); bottom:-250px; right:-200px; animation:float2 32s var(--ease-flow) infinite; }
+  .blob-3 { width:500px; height:500px; background:radial-gradient(circle, rgba(192,132,252,0.35) 0%, transparent 70%); top:40%; left:50%; animation:float3 28s var(--ease-flow) infinite; }
+  @keyframes float1 { 0%{transform:translate(0,0) scale(1) rotate(0)} 25%{transform:translate(110px,50px) scale(1.08) rotate(20deg)} 50%{transform:translate(50px,150px) scale(0.94) rotate(-12deg)} 75%{transform:translate(-60px,70px) scale(1.06) rotate(8deg)} 100%{transform:translate(0,0) scale(1) rotate(0)} }
+  @keyframes float2 { 0%{transform:translate(0,0) scale(1) rotate(0)} 50%{transform:translate(-130px,-90px) scale(1.15) rotate(-25deg)} 100%{transform:translate(0,0) scale(1) rotate(0)} }
+  @keyframes float3 { 0%{transform:translate(-50%,-50%) scale(1) rotate(0)} 33%{transform:translate(-30%,-65%) scale(1.2) rotate(15deg)} 66%{transform:translate(-65%,-40%) scale(0.92) rotate(-10deg)} 100%{transform:translate(-50%,-50%) scale(1) rotate(0)} }
+  [data-theme="light"] .blob-1 { background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%); }
+  [data-theme="light"] .blob-2 { background: radial-gradient(circle, rgba(244,114,182,0.17) 0%, transparent 70%); }
+  [data-theme="light"] .blob-3 { background: radial-gradient(circle, rgba(192,132,252,0.15) 0%, transparent 70%); }
+
+  .app { position: relative; z-index: 1; width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 16px; animation: appEnter 0.7s var(--ease-out) backwards; }
+  @keyframes appEnter { from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:translateY(0)} }
+
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 4px 0; }
+  .header h1 {
+    font-size: 32px; font-weight: 800; letter-spacing: -0.03em;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-2), var(--accent-1));
+    background-size: 300% 100%; background-position: 0% 50%;
+    animation: textFlow 8s var(--ease-flow) infinite;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1;
+  }
+  @keyframes textFlow { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+  .subtitle { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+  .theme-toggle {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text);
+    cursor: pointer; display: grid; place-items: center; position: relative; overflow: hidden;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    transition: transform 0.35s var(--ease-spring), background-color 0.3s var(--ease-smooth);
+    flex-shrink: 0;
+  }
+  .theme-toggle:hover { transform: translateY(-2px) scale(1.05); }
+  .theme-toggle:active { transform: translateY(0) scale(0.94); }
+  .theme-toggle .icon { position: absolute; width: 20px; height: 20px; transition: transform 0.6s var(--ease-spring), opacity 0.35s var(--ease-smooth); }
+  .icon-moon { opacity: 1; transform: rotate(0) scale(1); }
+  .icon-sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+  [data-theme="light"] .icon-moon { opacity: 0; transform: rotate(90deg) scale(0.5); }
+  [data-theme="light"] .icon-sun { opacity: 1; transform: rotate(0) scale(1); }
+
+  .card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 22px; padding: 18px;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: var(--shadow); position: relative; overflow: hidden;
+    transition: background-color 0.4s var(--ease-smooth), border-color 0.4s var(--ease-smooth);
+  }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--card-shine), transparent); }
+
+  .stats-card { display: flex; align-items: center; gap: 18px; padding: 18px 20px; }
+  .progress-ring { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
+  .progress-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--ring-bg); stroke-width: 6; transition: stroke 0.4s var(--ease-smooth); }
+  .ring-fill { fill: none; stroke: url(#ringGradient); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 213.6; stroke-dashoffset: 213.6; transition: stroke-dashoffset 0.8s var(--ease-out), filter 0.4s var(--ease-smooth); }
+  .progress-ring.complete .ring-fill { filter: drop-shadow(0 0 6px rgba(192,132,252,0.8)); animation: ringGlow 2.4s var(--ease-flow) infinite; }
+  @keyframes ringGlow { 0%,100%{filter:drop-shadow(0 0 4px rgba(192,132,252,0.6))} 50%{filter:drop-shadow(0 0 10px rgba(244,114,182,0.9))} }
+  .ring-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+  .stats-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { text-align: center; padding: 8px 4px; border-radius: 12px; background: var(--task-bg); transition: transform 0.3s var(--ease-spring), background-color 0.3s var(--ease-smooth); }
+  .stat:hover { transform: translateY(-2px); background: var(--task-hover); }
+  .stat-num { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.2; }
+  .stat-label { display: block; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; font-weight: 600; }
+
+  .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .input-wrap { flex: 1; position: relative; }
+  .input-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-muted); pointer-events: none; transition: color 0.3s var(--ease-smooth), transform 0.3s var(--ease-spring); }
+  .input-wrap:focus-within .input-icon { color: var(--accent-1); transform: translateY(-50%) scale(1.1); }
+  #taskInput { width: 100%; padding: 13px 12px 13px 40px; border: 1px solid var(--input-border); background: var(--input-bg); border-radius: 12px; font-size: 15px; color: var(--text); font-family: inherit; outline: none; transition: border-color 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth); }
+  #taskInput::placeholder { color: var(--text-muted); opacity: 0.7; }
+  #taskInput:focus { border-color: var(--accent-1); box-shadow: 0 0 0 3px rgba(129,140,248,0.15); }
+
+  .add-btn {
+    width: 46px; height: 46px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+    background-size: 250% 250%; background-position: 0% 50%;
+    color: #fff; font-size: 22px; font-weight: 700; font-family: inherit; cursor: pointer;
+    display: grid; place-items: center;
+    animation: btnGlow 3.5s var(--ease-flow) infinite;
+    transition: background-position 0.6s var(--ease-smooth), transform 0.3s var(--ease-spring);
+    flex-shrink: 0; padding: 0;
+  }
+  @keyframes btnGlow { 0%,100%{box-shadow:0 6px 20px rgba(129,140,248,0.35)} 50%{box-shadow:0 6px 26px rgba(192,132,252,0.55)} }
+  .add-btn:hover { background-position: 100% 50%; transform: translateY(-2px); }
+  .add-btn:active { transform: translateY(0) scale(0.94); }
+
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+
+  .filters { display: flex; gap: 4px; padding: 3px; background: var(--task-bg); border-radius: 10px; }
+  .filter { padding: 6px 11px; border: none; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 600; font-family: inherit; border-radius: 8px; cursor: pointer; transition: color 0.25s var(--ease-smooth), background 0.35s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth); }
+  .filter:hover { color: var(--text); }
+  .filter.active { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; box-shadow: 0 3px 10px rgba(129,140,248,0.35); }
+
+  .toolbar-actions { display: flex; gap: 4px; }
+  .icon-btn {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: var(--task-bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: grid; place-items: center;
+    position: relative;
+    transition: all 0.25s var(--ease-smooth);
+    padding: 0;
+  }
+  .icon-btn:hover { color: var(--text); background: var(--task-hover); border-color: var(--card-border); }
+  .icon-btn.active { color: var(--accent-1); background: rgba(129,140,248,0.15); border-color: rgba(129,140,248,0.35); }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .icon-btn.has-value::after {
+    content: '';
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent-3);
+    box-shadow: 0 0 6px var(--accent-3);
+    animation: dotPulse 2s var(--ease-flow) infinite;
+  }
+  @keyframes dotPulse { 0%,100%{transform:scale(1); opacity:1} 50%{transform:scale(1.3); opacity:0.7} }
+
+  .panel {
+    margin-bottom: 10px;
+    background: var(--task-bg);
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    overflow: hidden;
+    animation: panelOpen 0.3s var(--ease-out);
+  }
+  .panel[hidden] { display: none; }
+  @keyframes panelOpen { from{opacity:0; max-height:0; margin-bottom:0} to{opacity:1; max-height:200px; margin-bottom:10px} }
+  .panel-inner { padding: 12px; }
+
+  .details-row { display: flex; flex-direction: column; gap: 10px; }
+  .detail-group { display: flex; flex-direction: column; gap: 6px; }
+  .detail-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+
+  /* ===== Кнопка выбора даты ===== */
+  .date-field {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s var(--ease-smooth);
+    text-align: left;
+  }
+  .date-field:hover { border-color: var(--accent-1); color: var(--text); }
+  .date-field.has-value { color: var(--text); border-color: rgba(129,140,248,0.5); background: rgba(129,140,248,0.08); }
+  .date-field svg { width: 16px; height: 16px; flex-shrink: 0; color: inherit; }
+  .date-field span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .priority-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .prio-chip {
+    flex: 1; min-width: 70px;
+    padding: 9px 10px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-muted);
+    border-radius: 10px;
+    font-size: 12px; font-weight: 600; font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s var(--ease-smooth);
+  }
+  .prio-chip:hover { color: var(--text); border-color: var(--card-border); }
+  .prio-chip.active.prio-high { background: rgba(251,113,133,0.15); color: var(--prio-high); border-color: var(--prio-high); box-shadow: 0 0 0 2px rgba(251,113,133,0.15); }
+  .prio-chip.active.prio-medium { background: rgba(251,191,36,0.15); color: var(--prio-medium); border-color: var(--prio-medium); box-shadow: 0 0 0 2px rgba(251,191,36,0.15); }
+  .prio-chip.active.prio-low { background: rgba(96,165,250,0.15); color: var(--prio-low); border-color: var(--prio-low); box-shadow: 0 0 0 2px rgba(96,165,250,0.15); }
+  .prio-chip.active.prio-none { background: rgba(148,163,184,0.15); color: var(--text); border-color: var(--text-muted); }
+
+  .search-panel .panel-inner { padding: 8px; }
+  .search-input-wrap { position: relative; }
+  .search-input {
+    width: 100%;
+    padding: 10px 36px 10px 12px;
+    border: 1px solid var(--input-border); background: var(--input-bg);
+    border-radius: 10px; font-size: 14px; color: var(--text); font-family: inherit; outline: none;
+    transition: border-color 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
+  }
+  .search-input::placeholder { color: var(--text-muted); opacity: 0.7; }
+  .search-input:focus { border-color: var(--accent-1); box-shadow: 0 0 0 3px rgba(129,140,248,0.15); }
+  .search-clear {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border: none; background: transparent;
+    color: var(--text-muted); border-radius: 8px; cursor: pointer;
+    display: grid; place-items: center;
+    transition: all 0.2s;
+  }
+  .search-clear:hover { background: rgba(251,113,133,0.12); color: var(--danger); }
+
+  .sort-chips { display: flex; gap: 6px; }
+  .sort-chip {
+    flex: 1; padding: 9px 10px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-muted);
+    border-radius: 10px;
+    font-size: 12px; font-weight: 600; font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s var(--ease-smooth);
+  }
+  .sort-chip:hover { color: var(--text); border-color: var(--card-border); }
+  .sort-chip.active { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; border-color: transparent; box-shadow: 0 3px 10px rgba(129,140,248,0.3); }
+
+  .task-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .task-list[hidden] { display: none !important; }
+  .empty-state[hidden] { display: none !important; }
+
+  .task-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; background: var(--task-bg); border-radius: 14px;
+    border: 1px solid transparent; position: relative;
+    transition: background-color 0.3s var(--ease-smooth), border-color 0.3s var(--ease-smooth), transform 0.3s var(--ease-spring);
+  }
+  .task-item:hover { background: var(--task-hover); border-color: var(--card-border); transform: translateY(-1px); }
+  .task-item.priority-high { box-shadow: inset 3px 0 0 0 var(--prio-high); }
+  .task-item.priority-medium { box-shadow: inset 3px 0 0 0 var(--prio-medium); }
+  .task-item.priority-low { box-shadow: inset 3px 0 0 0 var(--prio-low); }
+  .task-item.entering { animation: taskSlideIn 0.45s var(--ease-spring) backwards; }
+  .task-item.exiting { animation: taskSlideOut 0.28s var(--ease-smooth) forwards; pointer-events: none; }
+  @keyframes taskSlideIn { from{opacity:0; transform:translateY(-14px) scale(0.94)} to{opacity:1; transform:translateY(0) scale(1)} }
+  @keyframes taskSlideOut { 0%{opacity:1; transform:translateX(0) scale(1)} 100%{opacity:0; transform:translateX(40px) scale(0.92)} }
+
+  .checkbox {
+    width: 24px; height: 24px; border: 2px solid var(--text-muted); border-radius: 8px;
+    background: transparent; display: grid; place-items: center;
+    cursor: pointer; flex-shrink: 0; padding: 0;
+    transition: border-color 0.3s var(--ease-smooth), background 0.3s var(--ease-smooth), transform 0.3s var(--ease-spring);
+  }
+  .checkbox:hover { border-color: var(--accent-1); transform: scale(1.12); }
+  .checkbox.checked { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); border-color: transparent; }
+  .checkbox.checked.just-toggled { animation: checkPop 0.45s var(--ease-spring); }
+  @keyframes checkPop { 0%{transform:scale(0.7); box-shadow:0 0 0 0 rgba(129,140,248,0.5)} 50%{transform:scale(1.18); box-shadow:0 0 0 8px rgba(129,140,248,0)} 100%{transform:scale(1); box-shadow:0 0 0 0 rgba(129,140,248,0)} }
+  .checkbox svg { width: 14px; height: 14px; opacity: 0; transform: scale(0) rotate(-90deg); transition: opacity 0.3s var(--ease-smooth), transform 0.35s var(--ease-spring); }
+  .checkbox.checked svg { opacity: 1; transform: scale(1) rotate(0); }
+
+  .task-content { flex: 1; min-width: 0; }
+  .task-text { display: inline; font-size: 15px; line-height: 1.45; word-break: break-word; cursor: text; background-image: linear-gradient(currentColor, currentColor); background-size: 0% 2px; background-position: 0 60%; background-repeat: no-repeat; transition: background-size 0.45s var(--ease-out), color 0.4s var(--ease-smooth); }
+  .task-item.done .task-text { color: var(--text-muted); background-size: 100% 2px; }
+
+  .task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; line-height: 1.5; white-space: nowrap; transition: opacity 0.3s var(--ease-smooth); }
+  .task-item.done .badge { opacity: 0.5; }
+  .badge-priority.high { background: rgba(251,113,133,0.15); color: var(--prio-high); border: 1px solid rgba(251,113,133,0.3); }
+  .badge-priority.medium { background: rgba(251,191,36,0.15); color: var(--prio-medium); border: 1px solid rgba(251,191,36,0.3); }
+  .badge-priority.low { background: rgba(96,165,250,0.15); color: var(--prio-low); border: 1px solid rgba(96,165,250,0.3); }
+  .badge-due { background: rgba(148,163,184,0.15); color: var(--text-muted); border: 1px solid rgba(148,163,184,0.25); }
+  .badge-due.soon { background: rgba(251,191,36,0.15); color: var(--prio-medium); border-color: rgba(251,191,36,0.35); }
+  .badge-due.overdue { background: rgba(251,113,133,0.15); color: var(--prio-high); border-color: rgba(251,113,133,0.35); animation: overduePulse 2s var(--ease-flow) infinite; }
+  @keyframes overduePulse { 0%,100%{box-shadow:0 0 0 0 rgba(251,113,133,0.3)} 50%{box-shadow:0 0 0 4px rgba(251,113,133,0)} }
+
+  .edit-input { width: 100%; background: var(--input-bg); border: 1px solid var(--accent-1); border-radius: 8px; padding: 4px 8px; font-size: 15px; font-family: inherit; color: var(--text); outline: none; box-shadow: 0 0 0 3px rgba(129,140,248,0.15); }
+
+  .delete-btn {
+    width: 32px; height: 32px; border-radius: 10px; border: none; background: transparent;
+    color: var(--text-muted); cursor: pointer; display: grid; place-items: center;
+    opacity: 0.6; transition: all 0.25s var(--ease-smooth);
+    flex-shrink: 0; padding: 0;
+  }
+  .task-item:hover .delete-btn { opacity: 1; }
+  .delete-btn:hover { color: var(--danger); background: rgba(251,113,133,0.12); transform: scale(1.1) rotate(6deg); }
+  .delete-btn svg { width: 16px; height: 16px; }
+
+  .empty-state { text-align: center; padding: 28px 12px 20px; }
+  .empty-state:not([hidden]) { animation: emptyFadeIn 0.55s var(--ease-out); }
+  @keyframes emptyFadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
+  .empty-svg { width: 110px; height: 110px; margin: 0 auto 6px; display: block; }
+  .empty-svg .float-dot { animation: dotFloat 4.5s var(--ease-flow) infinite; }
+  .empty-svg .float-dot:nth-child(2) { animation-delay: 1s; }
+  .empty-svg .float-dot:nth-child(3) { animation-delay: 2s; }
+  @keyframes dotFloat { 0%,100%{transform:translateY(0) scale(1); opacity:0.7} 50%{transform:translateY(-10px) scale(1.2); opacity:1} }
+  .empty-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .empty-hint { font-size: 13px; color: var(--text-muted); }
+
+  .footer { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--card-border); font-size: 13px; color: var(--text-muted); transition: border-color 0.4s var(--ease-smooth); }
+  .clear-btn { background: transparent; border: none; color: var(--text-muted); font-size: 13px; font-family: inherit; font-weight: 600; cursor: pointer; padding: 6px 10px; border-radius: 8px; opacity: 1; visibility: visible; transition: opacity 0.3s var(--ease-smooth), visibility 0.3s var(--ease-smooth), color 0.25s var(--ease-smooth), background-color 0.25s var(--ease-smooth); }
+  .clear-btn.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .clear-btn:hover { color: var(--danger); background: rgba(251,113,133,0.1); }
+
+  .toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 1000; pointer-events: none; }
+  .toast { background: var(--toast-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--text); padding: 11px 20px; border-radius: 12px; font-size: 14px; font-weight: 500; border: 1px solid var(--card-border); box-shadow: 0 12px 32px rgba(0,0,0,0.3); opacity: 0; transform: translateY(20px) scale(0.92); transition: opacity 0.4s var(--ease-out), transform 0.45s var(--ease-spring); }
+  .toast.show { opacity: 1; transform: translateY(0) scale(1); }
+
+  .confetti { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 9999; animation: confettiFall 1s var(--ease-out) forwards; }
+  @keyframes confettiFall { 0%{transform:translate(0,0) rotate(0) scale(1); opacity:1} 100%{transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(0.25); opacity:0} }
+
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; }
+
+  @media (max-width: 440px) {
+    body { padding: 20px 12px; }
+    .header h1 { font-size: 26px; }
+    .stats-card { gap: 12px; padding: 14px; }
+    .progress-ring { width: 64px; height: 64px; }
+    .ring-text { font-size: 13px; }
+    .stat-num { font-size: 17px; }
+    .card { padding: 14px; border-radius: 18px; }
+    .filters { font-size: 11px; }
+    .filter { padding: 6px 9px; font-size: 11px; }
+    .icon-btn { width: 32px; height: 32px; }
+  }
+
+  /* ===== НОВЫЙ ПИКЕР ДАТЫ ===== */
+  .picker-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 2000;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    opacity: 0;
+    transition: opacity 0.25s var(--ease-smooth);
+  }
+  .picker-overlay.open { opacity: 1; }
+  .picker-overlay[hidden] { display: none !important; }
+
+  .picker-modal {
+    background: var(--picker-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 16px;
+    width: 100%;
+    max-width: 380px;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    transform: scale(0.94) translateY(24px);
+    transition: transform 0.35s var(--ease-spring);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .picker-overlay.open .picker-modal { transform: scale(1) translateY(0); }
+
+  .picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .picker-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .picker-close {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: var(--task-bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: grid; place-items: center;
+    font-size: 14px;
+    transition: all 0.2s var(--ease-smooth);
+  }
+  .picker-close:hover { background: rgba(251,113,133,0.15); color: var(--danger); }
+
+  .picker-quick {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .quick-btn {
+    flex: 1;
+    min-width: 90px;
+    padding: 8px 10px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text);
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s var(--ease-smooth);
+    white-space: nowrap;
+  }
+  .quick-btn:hover { border-color: var(--accent-1); color: var(--accent-1); background: rgba(129,140,248,0.1); transform: translateY(-1px); }
+  .quick-btn:active { transform: translateY(0) scale(0.96); }
+
+  .picker-calendar {
+    background: var(--task-bg);
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .cal-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .cal-nav {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: grid; place-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    transition: all 0.2s var(--ease-smooth);
+    font-family: inherit;
+  }
+  .cal-nav:hover { background: var(--task-hover); color: var(--accent-1); }
+  .cal-nav:active { transform: scale(0.9); }
+
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 4px;
+  }
+  .cal-weekdays span {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 0;
+  }
+
+  .cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.18s var(--ease-smooth);
+    padding: 0;
+  }
+  .cal-day:hover { background: var(--task-hover); transform: scale(1.05); }
+  .cal-day.other { color: var(--text-muted); opacity: 0.35; }
+  .cal-day.today { color: var(--accent-1); font-weight: 800; }
+  .cal-day.today::after {
+    content: '';
+    position: absolute;
+    bottom: 3px; left: 50%;
+    transform: translateX(-50%);
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent-1);
+  }
+  .cal-day.selected {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(129,140,248,0.45);
+    transform: scale(1.05);
+  }
+  .cal-day.selected.today::after { display: none; }
+
+  .picker-time {
+    margin-bottom: 12px;
+  }
+  .picker-time-label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .time-picker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--task-bg);
+    border-radius: 14px;
+    padding: 8px;
+  }
+  .time-wheel-wrap {
+    position: relative;
+    width: 80px;
+    height: 108px;
+  }
+  .time-wheel-wrap::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    transform: translateY(-50%);
+    height: 36px;
+    background: rgba(129, 140, 248, 0.15);
+    border-top: 1px solid rgba(129, 140, 248, 0.35);
+    border-bottom: 1px solid rgba(129, 140, 248, 0.35);
+    border-radius: 10px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .time-wheel {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    padding: 36px 0;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+  .time-wheel::-webkit-scrollbar { display: none; }
+  .time-item {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    scroll-snap-align: center;
+    cursor: pointer;
+    transition: color 0.2s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .time-sep {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-muted);
+    line-height: 1;
+    margin-top: -4px;
+  }
+
+  .picker-footer {
+    display: flex;
+    gap: 8px;
+  }
+  .picker-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s var(--ease-smooth);
+  }
+  .picker-btn:hover { background: var(--task-hover); }
+  .picker-btn.primary {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 6px 18px rgba(129,140,248,0.4);
+  }
+  .picker-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(129,140,248,0.5); }
+  .picker-btn.primary:active { transform: translateY(0) scale(0.97); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<main class="app">
+  <header class="header">
+    <div>
+      <h1>✦ Задачи</h1>
+      <p class="subtitle">Управляй своим временем</p>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Сменить тему">
+      <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <section class="card stats-card">
+    <div class="progress-ring" id="progressRing">
+      <svg viewBox="0 0 80 80">
+        <defs>
+          <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#818cf8"/><stop offset="50%" stop-color="#c084fc"/><stop offset="100%" stop-color="#f472b6"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="40" cy="40" r="34"/>
+        <circle class="ring-fill" id="ringFill" cx="40" cy="40" r="34"/>
+      </svg>
+      <span class="ring-text" id="progressPercent">0%</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Всего</span></div>
+      <div class="stat"><span class="stat-num" id="statActive">0</span><span class="stat-label">Активных</span></div>
+      <div class="stat"><span class="stat-num" id="statDone">0</span><span class="stat-label">Готово</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="input-row">
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input type="text" id="taskInput" placeholder="Что нужно сделать?" maxlength="200" autocomplete="off" aria-label="Новая задача">
+      </div>
+      <button type="button" class="add-btn" id="addBtn" aria-label="Добавить задачу" title="Добавить (Enter)">+</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters" role="tablist">
+        <button class="filter active" data-filter="all" role="tab" aria-selected="true">Все</button>
+        <button class="filter" data-filter="active" role="tab" aria-selected="false">Активные</button>
+        <button class="filter" data-filter="done" role="tab" aria-selected="false">Выполненные</button>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="icon-btn" id="detailsToggle" aria-label="Дата и приоритет" title="Дата и приоритет">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="searchToggle" aria-label="Поиск" title="Поиск (/)">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="sortToggle" aria-label="Сортировка" title="Сортировка">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M6 12h12M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel" id="detailsPanel" hidden>
+      <div class="panel-inner">
+        <div class="details-row">
+          <div class="detail-group">
+            <span class="detail-label">Дата и время</span>
+            <button type="button" class="date-field" id="dateField">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span id="dateDisplay">Выбрать дату и время</span>
+            </button>
+          </div>
+          <div class="detail-group">
+            <span class="detail-label">Приоритет</span>
+            <div class="priority-chips" id="priorityChips">
+              <button type="button" class="prio-chip prio-none active" data-priority="">Без</button>
+              <button type="button" class="prio-chip prio-low" data-priority="low">💤 Низкий</button>
+              <button type="button" class="prio-chip prio-medium" data-priority="medium">⚡ Средний</button>
+              <button type="button" class="prio-chip prio-high" data-priority="high">🔥 Высокий</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel search-panel" id="searchPanel" hidden>
+      <div class="panel-inner">
+        <div class="search-input-wrap">
+          <input type="text" id="searchInput" class="search-input" placeholder="Поиск задач..." maxlength="200" autocomplete="off" aria-label="Поиск задач">
+          <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="sortPanel" hidden>
+      <div class="panel-inner">
+        <div class="sort-chips" id="sortChips">
+          <button type="button" class="sort-chip active" data-sort="created">Новые сверху</button>
+          <button type="button" class="sort-chip" data-sort="priority">По приоритету</button>
+          <button type="button" class="sort-chip" data-sort="due">По дате</button>
+        </div>
+      </div>
+    </div>
+
+    <ul class="task-list" id="taskList" aria-live="polite"></ul>
+
+    <div class="empty-state" id="emptyState">
+      <svg class="empty-svg" viewBox="0 0 160 160" fill="none">
+        <defs><linearGradient id="emptyGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs>
+        <circle cx="80" cy="80" r="60" fill="url(#emptyGrad)" opacity="0.12"/>
+        <circle cx="80" cy="80" r="42" fill="url(#emptyGrad)" opacity="0.15"/>
+        <rect x="52" y="55" width="56" height="60" rx="8" stroke="url(#emptyGrad)" stroke-width="3" opacity="0.55"/>
+        <path d="M64 75h32M64 88h24M64 101h28" stroke="url(#emptyGrad)" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+        <circle class="float-dot" cx="118" cy="42" r="4" fill="url(#emptyGrad)" opacity="0.7"/>
+        <circle class="float-dot" cx="38" cy="52" r="3" fill="url(#emptyGrad)" opacity="0.5"/>
+        <circle class="float-dot" cx="124" cy="105" r="2.5" fill="url(#emptyGrad)" opacity="0.6"/>
+      </svg>
+      <p class="empty-title" id="emptyTitle">Пока пусто</p>
+      <p class="empty-hint" id="emptyHint">Добавьте первую задачу и начните покорять цели</p>
+    </div>
+
+    <footer class="footer">
+      <span id="counter">0 задач</span>
+      <button class="clear-btn is-hidden" id="clearDone">Очистить выполненные</button>
+    </footer>
+  </section>
+</main>
+
+<!-- ===== КАСТОМНЫЙ ПИКЕР ДАТЫ ===== -->
+<div class="picker-overlay" id="pickerOverlay" hidden>
+  <div class="picker-modal" role="dialog" aria-modal="true" aria-label="Выбор даты и времени">
+    <div class="picker-header">
+      <span class="picker-title">Дата и время</span>
+      <button type="button" class="picker-close" id="pickerClose" aria-label="Закрыть">✕</button>
+    </div>
+
+    <div class="picker-quick">
+      <button type="button" class="quick-btn" data-quick="today">Сегодня 18:00</button>
+      <button type="button" class="quick-btn" data-quick="tomorrow">Завтра 09:00</button>
+      <button type="button" class="quick-btn" data-quick="week">+7 дней</button>
+    </div>
+
+    <div class="picker-calendar">
+      <div class="cal-header">
+        <button type="button" class="cal-nav" id="calPrev" aria-label="Предыдущий месяц">‹</button>
+        <span class="cal-title" id="calTitle">—</span>
+        <button type="button" class="cal-nav" id="calNext" aria-label="Следующий месяц">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+      </div>
+      <div class="cal-days" id="calDays"></div>
+    </div>
+
+    <div class="picker-time">
+      <span class="picker-time-label">Время</span>
+      <div class="time-picker">
+        <div class="time-wheel-wrap">
+          <div class="time-wheel" id="hourWheel"></div>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-wheel-wrap">
+          <div class="time-wheel" id="minuteWheel"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="picker-footer">
+      <button type="button" class="picker-btn" id="pickerClear">Очистить</button>
+      <button type="button" class="picker-btn primary" id="pickerApply">Готово</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'todo_tasks_v2';
+  var THEME_KEY = 'todo_theme';
+  var RING_CIRCUMFERENCE = 2 * Math.PI * 34;
+  var ITEM_HEIGHT = 36; /* должно совпадать с CSS .time-item height */
+
+  function $(id) { return document.getElementById(id); }
+
+  var addBtn = $('addBtn');
+  var taskInput = $('taskInput');
+  var searchInput = $('searchInput');
+  var searchClear = $('searchClear');
+  var taskList = $('taskList');
+  var emptyState = $('emptyState');
+  var emptyTitle = $('emptyTitle');
+  var emptyHint = $('emptyHint');
+  var counter = $('counter');
+  var clearDone = $('clearDone');
+  var themeToggle = $('themeToggle');
+  var toastContainer = $('toastContainer');
+  var ringFill = $('ringFill');
+  var progressRing = $('progressRing');
+  var progressPercent = $('progressPercent');
+  var statTotal = $('statTotal');
+  var statActive = $('statActive');
+  var statDone = $('statDone');
+  var filterBtns = document.querySelectorAll('.filter');
+  var detailsToggle = $('detailsToggle');
+  var detailsPanel = $('detailsPanel');
+  var searchToggle = $('searchToggle');
+  var searchPanel = $('searchPanel');
+  var sortToggle = $('sortToggle');
+  var sortPanel = $('sortPanel');
+  var priorityChips = document.querySelectorAll('.prio-chip');
+  var sortChips = document.querySelectorAll('.sort-chip');
+  var dateField = $('dateField');
+  var dateDisplay = $('dateDisplay');
+
+  /* Пикер */
+  var pickerOverlay = $('pickerOverlay');
+  var pickerClose = $('pickerClose');
+  var pickerClear = $('pickerClear');
+  var pickerApply = $('pickerApply');
+  var calPrev = $('calPrev');
+  var calNext = $('calNext');
+  var calTitle = $('calTitle');
+  var calDays = $('calDays');
+  var hourWheel = $('hourWheel');
+  var minuteWheel = $('minuteWheel');
+  var quickBtns = document.querySelectorAll('.quick-btn');
+
+  var tasks = load();
+  var filter = 'all';
+  var searchQuery = '';
+  var sortMode = 'created';
+  var currentPriority = '';
+  var pickerDate = null; /* Date или null */
+  var pickerViewMonth = new Date();
+  var initialized = false;
+  var justAddedId = null;
+
+  /* ===== Утилиты ===== */
+  function uid() {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+  }
+  function plural(n, forms) {
+    var n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return forms[0];
+    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return forms[1];
+    return forms[2];
+  }
+  function validPriority(p) { return p === 'low' || p === 'medium' || p === 'high' ? p : null; }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function toLocalISO(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+           'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter(function (t) { return t && typeof t.text === 'string'; })
+        .map(function (t) {
+          return {
+            id: t.id != null ? String(t.id) : uid(),
+            text: String(t.text).slice(0, 200),
+            done: Boolean(t.done),
+            priority: validPriority(t.priority),
+            dueDate: typeof t.dueDate === 'string' && t.dueDate ? t.dueDate : null
+          };
+        });
+    } catch (e) { console.error('Ошибка загрузки:', e); return []; }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
+    catch (e) { console.error('Ошибка сохранения:', e); }
+  }
+
+  function formatDueDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var now = new Date();
+    var todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var targetMid = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    var diffDays = Math.round((targetMid - todayMid) / 86400000);
+    var time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    if (diffDays === 0) return 'Сегодня, ' + time;
+    if (diffDays === 1) return 'Завтра, ' + time;
+    if (diffDays === -1) return 'Вчера, ' + time;
+    if (diffDays > 1 && diffDays < 7) {
+      var wd = d.toLocaleDateString('ru-RU', { weekday: 'short' });
+      return wd.charAt(0).toUpperCase() + wd.slice(1) + ', ' + time;
+    }
+    if (d.getFullYear() === now.getFullYear()) {
+      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ', ' + time;
+    }
+    return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + time;
+  }
+  function isOverdue(iso) {
+    if (!iso) return false;
+    var d = new Date(iso);
+    return !isNaN(d.getTime()) && d.getTime() < Date.now();
+  }
+  function isSoon(iso) {
+    if (!iso) return false;
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return false;
+    var diff = d.getTime() - Date.now();
+    return diff > 0 && diff < 86400000;
+  }
+
+  function showToast(message) {
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    toastContainer.appendChild(toast);
+    requestAnimationFrame(function () { toast.classList.add('show'); });
+    setTimeout(function () {
+      toast.classList.remove('show');
+      setTimeout(function () { toast.remove(); }, 400);
+    }, 2400);
+  }
+
+  function celebrate(anchorEl) {
+    if (!anchorEl) return;
+    var rect = anchorEl.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var colors = ['#818cf8', '#c084fc', '#f472b6', '#34d399', '#fbbf24', '#60a5fa'];
+    for (var i = 0; i < 18; i++) {
+      var p = document.createElement('div');
+      p.className = 'confetti';
+      var angle = (Math.PI * 2 * i) / 18 + Math.random() * 0.7;
+      var velocity = 100 + Math.random() * 160;
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.setProperty('--tx', (Math.cos(angle) * velocity).toFixed(1) + 'px');
+      p.style.setProperty('--ty', (Math.sin(angle) * velocity + 260).toFixed(1) + 'px');
+      p.style.setProperty('--rot', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      p.style.animationDuration = (0.9 + Math.random() * 0.5).toFixed(2) + 's';
+      document.body.appendChild(p);
+      (function (el) { setTimeout(function () { el.remove(); }, 1600); })(p);
+    }
+  }
+
+  /* ===== Фильтры и сортировка ===== */
+  var PRIORITY_RANK = { high: 3, medium: 2, low: 1 };
+
+  function getVisible() {
+    var result = tasks.slice();
+    if (filter === 'active') result = result.filter(function (t) { return !t.done; });
+    if (filter === 'done') result = result.filter(function (t) { return t.done; });
+    if (searchQuery) {
+      var q = searchQuery.toLowerCase();
+      result = result.filter(function (t) { return t.text.toLowerCase().indexOf(q) !== -1; });
+    }
+    if (sortMode === 'priority') {
+      result.sort(function (a, b) {
+        return (PRIORITY_RANK[b.priority] || 0) - (PRIORITY_RANK[a.priority] || 0);
+      });
+    } else if (sortMode === 'due') {
+      result.sort(function (a, b) {
+        if (!a.dueDate && !b.dueDate) return 0;
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+        return new Date(a.dueDate) - new Date(b.dueDate);
+      });
+    }
+    return result;
+  }
+
+  function updateStats() {
+    var total = tasks.length;
+    var done = 0;
+    for (var i = 0; i < tasks.length; i++) if (tasks[i].done) done++;
+    var active = total - done;
+    var percent = total === 0 ? 0 : Math.round((done / total) * 100);
+    statTotal.textContent = total;
+    statActive.textContent = active;
+    statDone.textContent = done;
+    progressPercent.textContent = percent + '%';
+    ringFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - percent / 100));
+    counter.textContent = active + ' ' + plural(active, ['задача', 'задачи', 'задач']) + ' осталось';
+    clearDone.classList.toggle('is-hidden', done === 0);
+    progressRing.classList.toggle('complete', total > 0 && done === total);
+  }
+
+  function updateEmptyState() {
+    var visible = getVisible().length;
+    var hasAny = tasks.length > 0;
+    if (visible === 0) {
+      emptyState.hidden = false;
+      taskList.hidden = true;
+      if (searchQuery) {
+        emptyTitle.textContent = 'Ничего не найдено';
+        emptyHint.textContent = 'Попробуйте изменить запрос';
+      } else if (hasAny) {
+        emptyTitle.textContent = 'Здесь пусто';
+        emptyHint.textContent = 'Попробуйте другой фильтр';
+      } else {
+        emptyTitle.textContent = 'Пока пусто';
+        emptyHint.textContent = 'Добавьте первую задачу и начните покорять цели';
+      }
+    } else {
+      emptyState.hidden = true;
+      taskList.hidden = false;
+    }
+  }
+
+  var PRIORITY_ICON = { high: '🔥', medium: '⚡', low: '💤' };
+  var PRIORITY_NAME = { high: 'Высокий', medium: 'Средний', low: 'Низкий' };
+
+  function makeDueBadge(task) {
+    var badge = document.createElement('span');
+    badge.className = 'badge badge-due';
+    if (!task.done) {
+      if (isOverdue(task.dueDate)) badge.classList.add('overdue');
+      else if (isSoon(task.dueDate)) badge.classList.add('soon');
+    }
+    badge.textContent = '📅 ' + formatDueDate(task.dueDate);
+    return badge;
+  }
+
+  function createTaskElement(task) {
+    var li = document.createElement('li');
+    li.className = 'task-item';
+    li.dataset.id = task.id;
+    if (task.done) li.classList.add('done');
+    if (task.priority) li.classList.add('priority-' + task.priority);
+
+    var cb = document.createElement('button');
+    cb.type = 'button';
+    cb.className = 'checkbox' + (task.done ? ' checked' : '');
+    cb.setAttribute('aria-label', task.done ? 'Отметить активной' : 'Отметить выполненной');
+    cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    cb.addEventListener('click', function () { toggleTask(task.id, cb); });
+
+    var content = document.createElement('div');
+    content.className = 'task-content';
+    var text = document.createElement('span');
+    text.className = 'task-text';
+    text.textContent = task.text;
+    text.addEventListener('dblclick', function () { startEdit(task, content, text); });
+    content.appendChild(text);
+
+    if (task.priority || task.dueDate) {
+      var meta = document.createElement('div');
+      meta.className = 'task-meta';
+      if (task.priority) {
+        var pBadge = document.createElement('span');
+        pBadge.className = 'badge badge-priority ' + task.priority;
+        pBadge.textContent = PRIORITY_ICON[task.priority] + ' ' + PRIORITY_NAME[task.priority];
+        meta.appendChild(pBadge);
+      }
+      if (task.dueDate) meta.appendChild(makeDueBadge(task));
+      content.appendChild(meta);
+    }
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'delete-btn';
+    del.setAttribute('aria-label', 'Удалить задачу');
+    del.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    del.addEventListener('click', function () { deleteTask(task.id); });
+
+    li.appendChild(cb);
+    li.appendChild(content);
+    li.appendChild(del);
+    return li;
+  }
+
+  /* ===== Индикатор на ⚙️ ===== */
+  function updateDetailsIndicator() {
+    var hasValue = Boolean(pickerDate || currentPriority);
+    detailsToggle.classList.toggle('has-value', hasValue);
+  }
+  function updateDateFieldUI() {
+    if (pickerDate) {
+      dateDisplay.textContent = formatDueDate(toLocalISO(pickerDate));
+      dateField.classList.add('has-value');
+    } else {
+      dateDisplay.textContent = 'Выбрать дату и время';
+      dateField.classList.remove('has-value');
+    }
+    updateDetailsIndicator();
+  }
+
+  /* ===== CRUD ===== */
+  function addTask(text) {
+    var trimmed = String(text || '').trim();
+    if (!trimmed) return;
+
+    var task = {
+      id: uid(),
+      text: trimmed.slice(0, 200),
+      done: false,
+      priority: validPriority(currentPriority),
+      dueDate: pickerDate ? toLocalISO(pickerDate) : null
+    };
+    tasks.unshift(task);
+    justAddedId = task.id;
+    save();
+
+    if (searchQuery) {
+      searchQuery = '';
+      searchInput.value = '';
+    }
+
+    render();
+    justAddedId = null;
+
+    taskInput.value = '';
+    pickerDate = null;
+    currentPriority = '';
+    priorityChips.forEach(function (chip) {
+      chip.classList.toggle('active', chip.dataset.priority === '');
+    });
+    updateDateFieldUI();
+    taskInput.focus();
+  }
+
+  function refreshDueBadge(li, task) {
+    var badge = li.querySelector('.badge-due');
+    if (!badge || !task.dueDate) return;
+    badge.classList.remove('overdue', 'soon');
+    if (!task.done) {
+      if (isOverdue(task.dueDate)) badge.classList.add('overdue');
+      else if (isSoon(task.dueDate)) badge.classList.add('soon');
+    }
+  }
+
+  function toggleTask(id, cbEl) {
+    var task = null;
+    for (var i = 0; i < tasks.length; i++) if (tasks[i].id === id) { task = tasks[i]; break; }
+    if (!task) return;
+    task.done = !task.done;
+    save();
+
+    var li = cbEl.closest('li');
+    var shouldHide = (filter === 'active' && task.done) || (filter === 'done' && !task.done);
+
+    if (shouldHide && li) {
+      li.classList.add('exiting');
+      setTimeout(function () { li.remove(); updateStats(); updateEmptyState(); }, 280);
+    } else if (li) {
+      li.classList.toggle('done', task.done);
+      cbEl.classList.toggle('checked', task.done);
+      cbEl.classList.add('just-toggled');
+      setTimeout(function () { cbEl.classList.remove('just-toggled'); }, 500);
+      cbEl.setAttribute('aria-label', task.done ? 'Отметить активной' : 'Отметить выполненной');
+      refreshDueBadge(li, task);
+      updateStats();
+    }
+
+    if (task.done) {
+      celebrate(cbEl);
+      var allDone = tasks.length > 0;
+      for (var j = 0; j < tasks.length; j++) if (!tasks[j].done) { allDone = false; break; }
+      if (allDone) setTimeout(function () { showToast('🎉 Все задачи выполнены!'); }, 300);
+    }
+  }
+
+  function deleteTask(id) {
+    var li = taskList.querySelector('li[data-id="' + id + '"]');
+    tasks = tasks.filter(function (t) { return t.id !== id; });
+    save();
+    updateStats();
+    if (li) {
+      li.classList.add('exiting');
+      setTimeout(function () { render(); updateEmptyState(); }, 280);
+    } else {
+      render();
+      updateEmptyState();
+    }
+    showToast('Задача удалена');
+  }
+
+  function clearCompleted() {
+    var before = tasks.length;
+    tasks = tasks.filter(function (t) { return !t.done; });
+    var removed = before - tasks.length;
+    if (removed === 0) return;
+    save();
+    render();
+    updateEmptyState();
+    showToast('Удалено: ' + removed);
+  }
+
+  function startEdit(task, content, textEl) {
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'edit-input';
+    input.value = task.text;
+    input.maxLength = 200;
+    textEl.replaceWith(input);
+    input.focus();
+    input.select();
+
+    var finished = false;
+    function finish(commit) {
+      if (finished) return;
+      finished = true;
+      var val = input.value.trim();
+      if (commit && val) { task.text = val.slice(0, 200); save(); }
+      render();
+    }
+    input.addEventListener('blur', function () { finish(true); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+      if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    });
+  }
+
+  function render() {
+    var visible = getVisible();
+    taskList.innerHTML = '';
+    for (var i = 0; i < visible.length; i++) {
+      var task = visible[i];
+      var li = createTaskElement(task);
+      if (!initialized) {
+        li.classList.add('entering');
+        li.style.animationDelay = (i * 45) + 'ms';
+      } else if (task.id === justAddedId) {
+        li.classList.add('entering');
+      }
+      taskList.appendChild(li);
+    }
+    initialized = true;
+    updateEmptyState();
+    updateStats();
+  }
+
+  function updateDueBadges() {
+    var items = taskList.querySelectorAll('.task-item');
+    for (var i = 0; i < items.length; i++) {
+      var li = items[i];
+      var id = li.dataset.id;
+      var task = null;
+      for (var j = 0; j < tasks.length; j++) if (tasks[j].id === id) { task = tasks[j]; break; }
+      if (task) refreshDueBadge(li, task);
+    }
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+  function initTheme() {
+    var current = document.documentElement.getAttribute('data-theme');
+    if (current !== 'light' && current !== 'dark') {
+      var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      applyTheme(prefersLight ? 'light' : 'dark');
+    }
+  }
+
+  /* ===== Панели ===== */
+  function togglePanel(panel, btn) {
+    var isHidden = panel.hidden;
+    panel.hidden = !isHidden;
+    btn.classList.toggle('active', isHidden);
+  }
+  detailsToggle.addEventListener('click', function () { togglePanel(detailsPanel, detailsToggle); });
+  searchToggle.addEventListener('click', function () {
+    togglePanel(searchPanel, searchToggle);
+    if (!searchPanel.hidden) setTimeout(function () { searchInput.focus(); }, 50);
+  });
+  sortToggle.addEventListener('click', function () { togglePanel(sortPanel, sortToggle); });
+
+  /* ===== ПИКЕР ДАТЫ ===== */
+  var MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+                'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+
+  function initWheels() {
+    hourWheel.innerHTML = '';
+    for (var h = 0; h < 24; h++) {
+      var hi = document.createElement('div');
+      hi.className = 'time-item';
+      hi.textContent = pad2(h);
+      hourWheel.appendChild(hi);
+    }
+    minuteWheel.innerHTML = '';
+    for (var m = 0; m < 60; m++) {
+      var mi = document.createElement('div');
+      mi.className = 'time-item';
+      mi.textContent = pad2(m);
+      minuteWheel.appendChild(mi);
+    }
+  }
+
+  function getWheelHour() {
+    var idx = Math.round(hourWheel.scrollTop / ITEM_HEIGHT);
+    return Math.max(0, Math.min(23, idx));
+  }
+  function getWheelMinute() {
+    var idx = Math.round(minuteWheel.scrollTop / ITEM_HEIGHT);
+    return Math.max(0, Math.min(59, idx));
+  }
+
+  function renderCalendar() {
+    calDays.innerHTML = '';
+    var year = pickerViewMonth.getFullYear();
+    var month = pickerViewMonth.getMonth();
+
+    calTitle.textContent = MONTHS[month] + ' ' + year;
+
+    var firstDay = new Date(year, month, 1);
+    var startDay = firstDay.getDay() - 1;
+    if (startDay < 0) startDay = 6;
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var daysInPrevMonth = new Date(year, month, 0).getDate();
+
+    var today = new Date();
+    var todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+
+    var i, cell, cellDate;
+
+    for (i = startDay - 1; i >= 0; i--) {
+      var d = daysInPrevMonth - i;
+      cellDate = new Date(year, month - 1, d);
+      cell = makeDayCell(d, cellDate, true, todayMid);
+      calDays.appendChild(cell);
+    }
+    for (i = 1; i <= daysInMonth; i++) {
+      cellDate = new Date(year, month, i);
+      cell = makeDayCell(i, cellDate, false, todayMid);
+      calDays.appendChild(cell);
+    }
+    var totalCells = startDay + daysInMonth;
+    var remaining = (7 - (totalCells % 7)) % 7;
+    for (i = 1; i <= remaining; i++) {
+      cellDate = new Date(year, month + 1, i);
+      cell = makeDayCell(i, cellDate, true, todayMid);
+      calDays.appendChild(cell);
+    }
+  }
+
+  function makeDayCell(dayNum, cellDate, isOther, todayMid) {
+    var cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'cal-day';
+    cell.textContent = dayNum;
+
+    if (isOther) cell.classList.add('other');
+    if (cellDate.getTime() === todayMid) cell.classList.add('today');
+    if (pickerDate &&
+        cellDate.getFullYear() === pickerDate.getFullYear() &&
+        cellDate.getMonth() === pickerDate.getMonth() &&
+        cellDate.getDate() === pickerDate.getDate()) {
+      cell.classList.add('selected');
+    }
+
+    cell.addEventListener('click', function () {
+      if (isOther) {
+        pickerViewMonth = new Date(cellDate.getFullYear(), cellDate.getMonth(), 1);
+      }
+      var h = getWheelHour();
+      var m = getWheelMinute();
+      pickerDate = new Date(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate(), h, m);
+      renderCalendar();
+    });
+
+    return cell;
+  }
+
+  function openPicker() {
+    if (pickerDate) {
+      pickerViewMonth = new Date(pickerDate.getFullYear(), pickerDate.getMonth(), 1);
+    } else {
+      var now = new Date();
+      pickerViewMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    }
+
+    renderCalendar();
+
+    pickerOverlay.hidden = false;
+    document.body.classList.add('modal-open');
+    void pickerOverlay.offsetHeight;
+    pickerOverlay.classList.add('open');
+
+    /* Scroll wheels to selected time */
+    var h, m;
+    if (pickerDate) {
+      h = pickerDate.getHours();
+      m = pickerDate.getMinutes();
+    } else {
+      var nowT = new Date();
+      h = nowT.getHours();
+      m = Math.round(nowT.getMinutes() / 5) * 5 % 60;
+    }
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        hourWheel.scrollTop = h * ITEM_HEIGHT;
+        minuteWheel.scrollTop = m * ITEM_HEIGHT;
+      });
+    });
+  }
+
+  function closePicker() {
+    pickerOverlay.classList.remove('open');
+    document.body.classList.remove('modal-open');
+    setTimeout(function () { pickerOverlay.hidden = true; }, 250);
+  }
+
+  function applyPickerDate() {
+    updateDateFieldUI();
+    closePicker();
+  }
+
+  /* Открыть пикер */
+  dateField.addEventListener('click', openPicker);
+
+  /* Закрыть */
+  pickerClose.addEventListener('click', closePicker);
+  pickerOverlay.addEventListener('click', function (e) {
+    if (e.target === pickerOverlay) closePicker();
+  });
+
+  /* Очистить */
+  pickerClear.addEventListener('click', function () {
+    pickerDate = null;
+    applyPickerDate();
+  });
+
+  /* Применить */
+  pickerApply.addEventListener('click', function () {
+    var h = getWheelHour();
+    var m = getWheelMinute();
+    if (pickerDate) {
+      pickerDate.setHours(h, m, 0, 0);
+    } else {
+      var today = new Date();
+      pickerDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), h, m, 0, 0);
+    }
+    applyPickerDate();
+  });
+
+  /* Навигация по месяцам */
+  calPrev.addEventListener('click', function () {
+    pickerViewMonth = new Date(pickerViewMonth.getFullYear(), pickerViewMonth.getMonth() - 1, 1);
+    renderCalendar();
+  });
+  calNext.addEventListener('click', function () {
+    pickerViewMonth = new Date(pickerViewMonth.getFullYear(), pickerViewMonth.getMonth() + 1, 1);
+    renderCalendar();
+  });
+
+  /* Быстрые кнопки */
+  Array.prototype.forEach.call(quickBtns, function (btn) {
+    btn.addEventListener('click', function () {
+      var d = new Date();
+      if (btn.dataset.quick === 'today') {
+        d.setHours(18, 0, 0, 0);
+      } else if (btn.dataset.quick === 'tomorrow') {
+        d.setDate(d.getDate() + 1);
+        d.setHours(9, 0, 0, 0);
+      } else if (btn.dataset.quick === 'week') {
+        d.setDate(d.getDate() + 7);
+        d.setHours(9, 0, 0, 0);
+      }
+      pickerDate = d;
+      pickerViewMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+      renderCalendar();
+      hourWheel.scrollTop = d.getHours() * ITEM_HEIGHT;
+      minuteWheel.scrollTop = d.getMinutes() * ITEM_HEIGHT;
+    });
+  });
+
+  /* Приоритет */
+  Array.prototype.forEach.call(priorityChips, function (chip) {
+    chip.addEventListener('click', function () {
+      currentPriority = chip.dataset.priority;
+      Array.prototype.forEach.call(priorityChips, function (c) {
+        c.classList.toggle('active', c === chip);
+      });
+      updateDetailsIndicator();
+    });
+  });
+
+  /* Сортировка */
+  Array.prototype.forEach.call(sortChips, function (chip) {
+    chip.addEventListener('click', function () {
+      sortMode = chip.dataset.sort;
+      Array.prototype.forEach.call(sortChips, function (c) {
+        c.classList.toggle('active', c === chip);
+      });
+      render();
+    });
+  });
+
+  /* ===== Основные обработчики ===== */
+  addBtn.addEventListener('click', function () { addTask(taskInput.value); });
+  taskInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); addTask(taskInput.value); }
+  });
+
+  searchInput.addEventListener('input', function () {
+    searchQuery = searchInput.value.trim();
+    render();
+  });
+  searchClear.addEventListener('click', function () {
+    searchInput.value = '';
+    searchQuery = '';
+    render();
+    searchInput.focus();
+  });
+
+  clearDone.addEventListener('click', clearCompleted);
+
+  Array.prototype.forEach.call(filterBtns, function (btn) {
+    btn.addEventListener('click', function () {
+      filter = btn.dataset.filter;
+      Array.prototype.forEach.call(filterBtns, function (b) {
+        var active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      render();
+    });
+  });
+
+  themeToggle.addEventListener('click', function () {
+    var current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'light' ? 'dark' : 'light');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!pickerOverlay.hidden) { closePicker(); return; }
+      if (!detailsPanel.hidden) { detailsPanel.hidden = true; detailsToggle.classList.remove('active'); }
+      if (!searchPanel.hidden) { searchPanel.hidden = true; searchToggle.classList.remove('active'); }
+      if (!sortPanel.hidden) { sortPanel.hidden = true; sortToggle.classList.remove('active'); }
+      return;
+    }
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+    if (e.key === 'n' || e.key === 'N' || e.key === 'т' || e.key === 'Т') {
+      e.preventDefault();
+      taskInput.focus();
+      return;
+    }
+    if (e.key === '/') {
+      e.preventDefault();
+      if (searchPanel.hidden) { searchPanel.hidden = false; searchToggle.classList.add('active'); }
+      setTimeout(function () { searchInput.focus(); }, 50);
+    }
+  });
+
+  setInterval(updateDueBadges, 60000);
+
+  /* ===== Старт ===== */
+  initTheme();
+  initWheels();
+  updateDateFieldUI();
+  render();
+})();
+</script>
+</body>
+</html>
